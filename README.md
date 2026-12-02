@@ -2,7 +2,7 @@
 
 Agent skills for Elfa. Get events, answers, verdicts and alerts from social and web data.
 
-Elfa indexes social media and web pages, and turns them into high-intent events and entities. Your agent can query them, ask about them, or get an alert when they happen. Use one API key. Agents without an account can pay per request from a wallet with x402.
+Elfa indexes social media and web pages, and turns them into high-intent events and entities. Your agent can query them, ask about them, or get an alert when they happen. Use one API key.
 
 Works with **Claude Code**, **OpenCode**, **Cursor**, **GitHub Copilot**, **Codex**, and any tool that supports the [Agent Skills](https://agentskills.io) standard.
 
@@ -120,7 +120,7 @@ uvx --from skills-ref agentskills validate ./skills/elfa-ai
 
 ## Get an API key
 
-Register at **https://go.elfa.ai/claude-skills** and top up a **pay-as-you-go** balance — $0.0145 per credit, $20 minimum top-up, card or USDC. A Free key gets 1,000 credits in total, not per month.
+Register at **https://go.elfa.ai/claude-skills**. A Free key gets 1,000 credits in total, not per month, to try the API. For ongoing use, top up a **pay-as-you-go** balance — $0.0145 per credit, $20 minimum top-up, card or USDC.
 
 Set the key as an environment variable:
 
@@ -130,9 +130,11 @@ export ELFA_API_KEY=your_key_here
 
 Explain (AI market chat, and its stream) requires PAYG, Grow or Enterprise; the Data endpoints, Verify, Monitors and trending narratives are open to every plan — see the link above for details.
 
-Alternatively, use **x402 keyless payments**, on the v2 endpoints and the Data endpoints, to pay per request with USDC on Base, Arbitrum, Polygon, Avalanche, BNB Smart Chain or Solana, or USDT on BNB Smart Chain (no signup required). See the [x402 docs](https://docs.elfa.ai/platform/authentication#pay-per-request-with-x402) for setup.
-
 ## Example prompts
+
+```
+What happened to ETH in the last day, and who is long or short it right now?
+```
 
 ```
 Show me the top trending tokens in the last 24 hours
@@ -144,10 +146,6 @@ What are the top mentions for $SOL this week?
 
 ```
 Which accounts have the best track record calling SOL?
-```
-
-```
-What happened to ETH in the last day, and who is long or short it right now?
 ```
 
 ```
@@ -200,27 +198,11 @@ Alert me when SOL turns hot on 4h mindshare
 
 ## API endpoints
 
-Apart from `/v2/chat` and `/v2/chat/stream` (Explain), these are the older social data endpoints. Elfa will deprecate them; they still work, but build new work on the [Data endpoints](#data-verify-and-monitors-endpoints).
-
-| Endpoint | Description |
-|---|---|
-| `/v2/aggregations/trending-tokens` | Trending tokens by mention count |
-| `/v2/account/smart-stats` | Smart follower & engagement stats (deprecated, not maintained) |
-| `/v2/data/top-mentions` | Top mentions for a ticker symbol |
-| `/v2/data/keyword-mentions` | Search mentions by keyword |
-| `/v2/data/event-summary` | AI event summaries (5 credits) |
-| `/v2/data/trending-narratives` | Trending narrative clusters (5 credits) |
-| `/v2/data/token-news` | Token-related news — X posts from accounts tagged as news sources |
-| `/v2/aggregations/trending-cas/twitter` | Trending contract addresses (Twitter) |
-| `/v2/aggregations/trending-cas/telegram` | Trending contract addresses (Telegram) |
-| `/v2/chat` | AI chat — market analysis, token intros, account reviews |
-| `/v2/chat/stream` | AI chat as an incremental SSE stream (PAYG, Grow or Enterprise) |
-| `/v2/key-status` | API key usage & limits (free) |
-| `/v2/ping` | Health check — no auth required (free) |
-
 ### Data, Verify and Monitors endpoints
 
-The data endpoints work on every plan, and all but `/v3/key-status` also take x402 at the same URL with no key. Each call but `/v3/key-status` costs credits on Free, PAYG and Grow, priced per endpoint on the [pricing page](https://docs.elfa.ai/platform/pricing#api-v3). Times are unix seconds.
+Start here: resolve an asset with `/v3/entities`, then read `/v3/events`.
+
+The data endpoints work on every plan. Each call but `/v3/key-status` costs credits on Free, PAYG and Grow, priced per endpoint on the [pricing page](https://docs.elfa.ai/platform/pricing#api-v3). Times are unix seconds.
 
 | Endpoint | Description |
 |---|---|
@@ -239,7 +221,7 @@ The data endpoints work on every plan, and all but `/v3/key-status` also take x4
 | `/v3/people/accounts` | Accounts ranked by standing, or by track record (`metric=alphaScore`, `hitRate`, `avgReturn`) |
 | `/v3/key-status` | Plan, credits, limits and how far back the key reads |
 
-Verify and Monitors work on every plan, with an API key only.
+Verify and Monitors work on every plan.
 
 | Endpoint | Description |
 |---|---|
@@ -252,6 +234,26 @@ A live monitor costs 2 credits for every started hour until you delete it; every
 
 See the [Data](https://docs.elfa.ai/enrich/overview), [Verify](https://docs.elfa.ai/verify/overview) and [Monitors](https://docs.elfa.ai/monitors/overview) docs.
 
+### Social data endpoints (v2)
+
+Apart from `/v2/chat` and `/v2/chat/stream` (Explain), these are the older social data endpoints. Elfa will deprecate them; they still work, but build new work on the [Data endpoints](#data-verify-and-monitors-endpoints) above.
+
+| Endpoint | Description |
+|---|---|
+| `/v2/aggregations/trending-tokens` | Trending tokens by mention count |
+| `/v2/account/smart-stats` | Smart follower & engagement stats (deprecated, not maintained) |
+| `/v2/data/top-mentions` | Top mentions for a ticker symbol |
+| `/v2/data/keyword-mentions` | Search mentions by keyword |
+| `/v2/data/event-summary` | AI event summaries (5 credits) |
+| `/v2/data/trending-narratives` | Trending narrative clusters (5 credits) |
+| `/v2/data/token-news` | Token-related news — X posts from accounts tagged as news sources |
+| `/v2/aggregations/trending-cas/twitter` | Trending contract addresses (Twitter) |
+| `/v2/aggregations/trending-cas/telegram` | Trending contract addresses (Telegram) |
+| `/v2/chat` | AI chat — market analysis, token intros, account reviews |
+| `/v2/chat/stream` | AI chat as an incremental SSE stream (PAYG, Grow or Enterprise) |
+| `/v2/key-status` | API key usage & limits (free) |
+| `/v2/ping` | Health check — no auth required (free) |
+
 ### Auto endpoints
 
 | Endpoint | Description |
@@ -262,14 +264,14 @@ See the [Data](https://docs.elfa.ai/enrich/overview), [Verify](https://docs.elfa
 | `/v2/auto/queries/:queryId` | Poll query status (GET) |
 | `/v2/auto/queries/:queryId/cancel` | Cancel an `active` query (POST) |
 | `/v2/auto/queries/:queryId` | Delete a terminal query (DELETE — `triggered` / `expired` / `cancelled` / `failed` only) |
-| `/v2/auto/queries/stream` | Stream notifications for **all** your queries on one connection (SSE, API-key only) |
+| `/v2/auto/queries/stream` | Stream notifications for **all** your queries on one connection (SSE) |
 | `/v2/auto/queries/:queryId/stream` | Stream notifications for a single query via SSE |
 | `/v2/auto/queries/:queryId/sessions` | List/get LLM analysis sessions |
 | `/v2/auto/queries/drafts` | Upsert, list, validate, convert, delete query drafts |
 | `/v2/auto/executions` | List and get trigger execution records |
 | `/v2/auto/validate-symbol/:exchange/:symbol` | Check whether a symbol is supported on a venue — pre-flight for `price`/`ta` data sources |
 
-API key mode authenticates every `/v2/auto/*` route with `x-elfa-api-key` alone. x402 mode uses `x-elfa-agent-secret` on query lifecycle routes instead. See [Auto docs](https://docs.elfa.ai/auto/overview).
+Every `/v2/auto/*` route authenticates with `x-elfa-api-key`. See [Auto docs](https://docs.elfa.ai/auto/overview).
 
 Full details at [docs.elfa.ai](https://docs.elfa.ai).
 
