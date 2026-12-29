@@ -1,0 +1,4637 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Elfa API",
+    "version": "1.0.0",
+    "description": "Market intelligence from news, social posts and filings. Lists return data, nextCursor and hasMore; pass nextCursor back as cursor for the next page. Request bodies are application/json. JSON error bodies carry _tag, message and requestId."
+  },
+  "paths": {
+    "/v1/events": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "operationId": "events.list",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 500,
+              "description": "Short for a filter on match.query. With a filter, both must match."
+            },
+            "required": false
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EventFilterJson"
+            },
+            "required": false
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "allOf": [
+                {
+                  "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                  "description": "Keep records with firstSeenAt at or after this UTC time.",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "allOf": [
+                {
+                  "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                  "description": "Keep records with firstSeenAt before this UTC time.",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EventsPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Market events that match an optional filter and firstSeenAt window. Sorted by firstSeenAt descending, then id descending.",
+        "summary": "List events"
+      },
+      "post": {
+        "tags": [
+          "events"
+        ],
+        "operationId": "events.search",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EventsPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "The same search as GET /v1/events with a JSON body, for large or nested filters. Sorted by firstSeenAt descending, then id descending.",
+        "summary": "Search events",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsSearchRequest"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/events/{id}": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "operationId": "events.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Event"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "One event by id.",
+        "summary": "Get an event"
+      }
+    },
+    "/v1/events/feed": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "operationId": "events.feed",
+        "parameters": [
+          {
+            "name": "filter",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EventFilterJson"
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "sinceCursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque feed position from nextCursor or from an SSE event id. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EventsFeedPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsFeedPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Matching events after sinceCursor, oldest first. Without sinceCursor it returns no events and a nextCursor to start from. nextCursor is always set: pass it back as sinceCursor. A page with events costs 1 credit, an empty one nothing.",
+        "summary": "Poll for new events"
+      }
+    },
+    "/v1/events/stream": {
+      "get": {
+        "tags": [
+          "events"
+        ],
+        "operationId": "events.stream",
+        "parameters": [
+          {
+            "name": "last-event-id",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "description": "The id of the last SSE event you received, to resume after it. Wins over sinceCursor."
+            },
+            "required": false
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/EventFilterJson"
+            },
+            "required": false
+          },
+          {
+            "name": "sinceCursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque feed position from nextCursor or from an SSE event id. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server-Sent Events. A matching event has an id, which is its feed position, and an Event as JSON in data. A keep-alive has an id and no data. A failure ends the stream with an event named stream.error, whose data is the JSON error body.",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "$ref": "#/components/schemas/EventsStream"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Matching events as Server-Sent Events, oldest first, starting now or after sinceCursor. Each event costs 1 credit, once per API key, OAuth grant or portal user however often you reconnect.",
+        "summary": "Stream new events"
+      }
+    },
+    "/v1/items/search": {
+      "post": {
+        "tags": [
+          "items"
+        ],
+        "operationId": "items.search",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ItemsPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Raw posts, articles and filings that match a filter and an optional publishedAt window. Sorted by publishedAt descending, then id descending.",
+        "summary": "Search source items",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ItemsSearchRequest"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/storylines": {
+      "get": {
+        "tags": [
+          "narratives"
+        ],
+        "operationId": "narratives.storylines",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "dormant"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "arcId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": false
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "allOf": [
+                {
+                  "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                  "description": "Keep records with lastEventAt at or after this UTC time.",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "allOf": [
+                {
+                  "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                  "description": "Keep records with lastEventAt before this UTC time.",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "StorylinesPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorylinesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Chains of related events, within an optional lastEventAt window. Sorted by lastEventAt descending, then id descending.",
+        "summary": "List storylines"
+      }
+    },
+    "/v1/storylines/{id}": {
+      "get": {
+        "tags": [
+          "narratives"
+        ],
+        "operationId": "narratives.storyline",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Storyline",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Storyline"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "One storyline by id.",
+        "summary": "Get a storyline"
+      }
+    },
+    "/v1/arcs": {
+      "get": {
+        "tags": [
+          "narratives"
+        ],
+        "operationId": "narratives.arcs",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "retired"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ArcsPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArcsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Long-running themes that group storylines. Sorted by updatedAt descending, then id descending.",
+        "summary": "List arcs"
+      }
+    },
+    "/v1/arcs/{id}": {
+      "get": {
+        "tags": [
+          "narratives"
+        ],
+        "operationId": "narratives.arc",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Arc",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Arc"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "One arc by id.",
+        "summary": "Get an arc"
+      }
+    },
+    "/v1/calendar": {
+      "get": {
+        "tags": [
+          "calendar"
+        ],
+        "operationId": "calendar.list",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 128
+            },
+            "required": false
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "allOf": [
+                {
+                  "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                  "description": "Keep records with startsAt at or after this UTC time. Entries whose startsAt is null are excluded unless includeUndated is true.",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "allOf": [
+                {
+                  "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                  "description": "Keep records with startsAt before this UTC time. Entries whose startsAt is null are excluded unless includeUndated is true.",
+                  "format": "date-time"
+                }
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "includeUndated",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "description": "With from or to, also keep entries whose startsAt is null. Without from and to they are always listed.",
+              "default": false
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CalendarPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Scheduled events such as unlocks, earnings and rate decisions. Sorted by startsAt ascending with null startsAt last, then id ascending. Setting from or to filters on startsAt and excludes entries whose startsAt is null, unless includeUndated is true.",
+        "summary": "List calendar entries"
+      }
+    },
+    "/v1/calendar/{id}": {
+      "get": {
+        "tags": [
+          "calendar"
+        ],
+        "operationId": "calendar.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CalendarEntry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CalendarEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "One calendar entry by id.",
+        "summary": "Get a calendar entry"
+      }
+    },
+    "/v1/entities": {
+      "get": {
+        "tags": [
+          "entities"
+        ],
+        "operationId": "entities.list",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 128,
+              "description": "Symbol, name, alias or contract address to look up. Equal names come first, then names that start with it, then near spellings."
+            },
+            "required": false
+          },
+          {
+            "name": "ids",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "1 to 100 asset ids or Wikidata QIDs, separated by commas. Returns exactly those entities and leaves out ids that do not exist, in pages of limit. Cannot be combined with q."
+            },
+            "required": false
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asset",
+                "concept"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "EntitiesPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntitiesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Resolves names and symbols to the ids that entityIds and conceptIds accept. Sorted by name ascending, then id ascending. With q, better matches come first: exact, then prefix, then near spelling, so check the name before you use an id. With ids, returns only those entities, in pages of limit.",
+        "summary": "Look up entities"
+      }
+    },
+    "/v1/entities/trending": {
+      "get": {
+        "tags": [
+          "entities"
+        ],
+        "operationId": "entities.trending",
+        "parameters": [
+          {
+            "name": "window",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1h",
+                "4h",
+                "24h"
+              ],
+              "description": "Mention window to rank over."
+            },
+            "required": true
+          },
+          {
+            "name": "assetClass",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "crypto",
+                "equity",
+                "commodity",
+                "fx"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "TrendingEntitiesPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingEntitiesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Assets ranked by share of mentions in a window. Sorted by share descending, then asset.id ascending.",
+        "summary": "List trending assets"
+      }
+    },
+    "/v1/webhooks": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.list",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebhooksPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhooksPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Webhooks of this organization. Sorted by createdAt descending, then id descending.",
+        "summary": "List webhooks"
+      },
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.create",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "CreatedWebhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedWebhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The organization has reached a limit; `message` says which and what to do.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Subscribes a URL to every new event that matches the filter. An organization can have a limited number of webhooks, 20 by default, paused ones included.",
+        "summary": "Create a webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/v1/webhooks/{id}": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "One webhook by id.",
+        "summary": "Get a webhook"
+      },
+      "patch": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Webhook",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Webhook"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Changes the given fields and keeps the rest.",
+        "summary": "Update a webhook",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebhookRequest"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Stops deliveries for good.",
+        "summary": "Delete a webhook"
+      }
+    },
+    "/v1/webhooks/{id}/deliveries": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.deliveries",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "delivered",
+                "failed",
+                "dead_letter",
+                "insufficient_credits"
+              ]
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Records per page.",
+              "default": 20
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebhookDeliveriesPage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookDeliveriesPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Deliveries of a webhook and how each went. eventTitle is set only on delivered ones. Sorted by createdAt descending, then id descending.",
+        "summary": "List deliveries"
+      }
+    },
+    "/v1/webhooks/{id}/rotate-secret": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.rotateSecret",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RotatedWebhookSecret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotatedWebhookSecret"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Replaces the signing secret. For 24 hours deliveries are signed with both, so you can switch without rejecting any.",
+        "summary": "Rotate a signing secret"
+      }
+    },
+    "/v1/webhooks/{id}/test": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "operationId": "webhooks.test",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebhookTestResult",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookTestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The organization has too few credits for this call.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InsufficientCreditsError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record is visible to this API key.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Sends one signed sample delivery now and reports how the endpoint answered.",
+        "summary": "Test a webhook"
+      }
+    },
+    "/v1/account/usage": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "operationId": "account.usage",
+        "parameters": [],
+        "security": [
+          {
+            "apiKey": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "AccountUsage",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is malformed; `issues` locates each problem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BadRequestError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is missing, unknown or revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnauthorizedError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The API key exceeded its request rate; retry after the given delay.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimitedError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The server failed; the request can be retried.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InternalError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Plan, credit balances and spend for the current billing period.",
+        "summary": "Get usage"
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "WebhookDelivery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stable across retries; use it to drop duplicates."
+          },
+          "webhookId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "event.matched",
+              "webhook.test"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "event": {
+            "$ref": "#/components/schemas/Event"
+          }
+        },
+        "required": [
+          "id",
+          "webhookId",
+          "type",
+          "createdAt",
+          "event"
+        ],
+        "additionalProperties": false,
+        "description": "Body posted to a webhook URL."
+      },
+      "Event": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "eventClass": {
+            "type": "string",
+            "enum": [
+              "market",
+              "asset"
+            ]
+          },
+          "alertAction": {
+            "type": "string",
+            "enum": [
+              "alert",
+              "monitor",
+              "suppress_noise",
+              "suppress_duplicate"
+            ]
+          },
+          "novelty": {
+            "type": "string",
+            "enum": [
+              "new",
+              "update"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "domainCategory": {
+            "type": "string"
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "implication": {
+            "type": "string",
+            "enum": [
+              "bullish",
+              "bearish",
+              "mixed",
+              "unclear"
+            ]
+          },
+          "originCount": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "storylineId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "asset",
+                    "concept"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "description": "Asset id, or Wikidata QID for a concept."
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "related"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "citedSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CitedSource"
+            }
+          },
+          "firstSeenAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "analyzedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "eventClass",
+          "alertAction",
+          "novelty",
+          "title",
+          "summary",
+          "domainCategory",
+          "topics",
+          "implication",
+          "originCount",
+          "storylineId",
+          "entities",
+          "citedSources",
+          "firstSeenAt",
+          "analyzedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CitedSource": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "x_account",
+              "telegram_chat",
+              "news_feed",
+              "sec_filer"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "url",
+          "publishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "BadRequestError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "BadRequestError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      }
+                    ]
+                  }
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId",
+          "issues"
+        ],
+        "additionalProperties": false
+      },
+      "InternalError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "InternalError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "RateLimitedError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "RateLimitedError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "retryAfterSeconds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId",
+          "retryAfterSeconds"
+        ],
+        "additionalProperties": false
+      },
+      "UnauthorizedError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "UnauthorizedError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "AccountUsage": {
+        "type": "object",
+        "properties": {
+          "plan": {
+            "type": "string",
+            "enum": [
+              "free",
+              "dev",
+              "growth",
+              "enterprise"
+            ]
+          },
+          "periodStart": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "periodEnd": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "creditsUsed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "monthlyCreditsRemaining": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "prepaidCreditsRemaining": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "autoTopup": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "thresholdCredits": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "amountCredits": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "enabled",
+              "thresholdCredits",
+              "amountCredits"
+            ],
+            "additionalProperties": false
+          },
+          "byEndpoint": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "endpoint": {
+                  "type": "string"
+                },
+                "credits": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "endpoint",
+                "credits"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "plan",
+          "periodStart",
+          "periodEnd",
+          "creditsUsed",
+          "monthlyCreditsRemaining",
+          "prepaidCreditsRemaining",
+          "autoTopup",
+          "byEndpoint"
+        ],
+        "additionalProperties": false
+      },
+      "InsufficientCreditsError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "InsufficientCreditsError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "creditsRequired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "creditsRemaining": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId",
+          "creditsRequired",
+          "creditsRemaining"
+        ],
+        "additionalProperties": false
+      },
+      "NotFoundError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "NotFoundError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "resource": {
+            "type": "string",
+            "enum": [
+              "event",
+              "storyline",
+              "arc",
+              "calendar_entry",
+              "webhook"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId",
+          "resource",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookTestResult": {
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean",
+            "description": "True when the endpoint answered with a 2xx status."
+          },
+          "httpStatus": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no HTTP response arrived."
+          },
+          "durationMs": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "delivered",
+          "httpStatus",
+          "durationMs"
+        ],
+        "additionalProperties": false
+      },
+      "RotatedWebhookSecret": {
+        "type": "object",
+        "properties": {
+          "signingSecret": {
+            "type": "string",
+            "description": "New signing key. Returned only once, by this call."
+          },
+          "previousSecretExpiresAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "Until then, deliveries are signed with the previous key too.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "signingSecret",
+          "previousSecretExpiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookDeliveriesPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebhookDeliveryRecord"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "WebhookDeliveryRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "webhookId": {
+            "type": "string"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "eventTitle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set only when status is delivered. Null otherwise, or when the event no longer exists."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "delivered",
+              "failed",
+              "dead_letter",
+              "insufficient_credits"
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Requests sent to the endpoint so far."
+          },
+          "lastHttpStatus": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastError": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                    "description": "UTC ISO 8601 timestamp.",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when no attempt will follow."
+          },
+          "createdAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "deliveredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                    "description": "UTC ISO 8601 timestamp.",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "webhookId",
+          "eventId",
+          "eventTitle",
+          "status",
+          "attempts",
+          "lastHttpStatus",
+          "lastError",
+          "nextAttemptAt",
+          "createdAt",
+          "deliveredAt"
+        ],
+        "additionalProperties": false
+      },
+      "Webhook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 128
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "allOf": [
+              {
+                "pattern": "^https:\\/\\/[^\\s/?#@]+(?:[/?#]\\S*)?$",
+                "description": "HTTPS endpoint that receives event deliveries.",
+                "format": "uri"
+              }
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "filter",
+          "status",
+          "createdAt"
+        ],
+        "additionalProperties": false
+      },
+      "EventFilter": {
+        "$ref": "#/components/schemas/EventFilterNode",
+        "description": "Composable boolean filter. Each object holds exactly one of and, or, not, match. At most 8 operators deep and 64 operators in total.",
+        "examples": [
+          {
+            "and": [
+              {
+                "match": {
+                  "topics": [
+                    "etf"
+                  ],
+                  "minOrigins": 3
+                }
+              },
+              {
+                "not": {
+                  "match": {
+                    "implication": "unclear"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "EventFilterNode": {
+        "type": "object",
+        "properties": {
+          "and": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventFilterNode"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Matches when every filter matches."
+          },
+          "or": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventFilterNode"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Matches when any filter matches."
+          },
+          "not": {
+            "$ref": "#/components/schemas/EventFilterNode"
+          },
+          "match": {
+            "$ref": "#/components/schemas/EventFilterMatch"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1
+      },
+      "EventFilterMatch": {
+        "type": "object",
+        "properties": {
+          "entityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Linked to any of these tradable assets, by UUID. Look ids up with GET /v1/entities."
+          },
+          "conceptIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^Q[1-9]\\d{0,15}$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Linked to any of these Wikidata QIDs (people, organizations, macro topics)."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "x_account",
+                "telegram_chat",
+                "news_feed",
+                "sec_filer"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Reported by any of these source kinds."
+          },
+          "query": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 500,
+            "description": "Full-text query with web search syntax (\"exact phrase\", or, -exclude). Events also match on semantic similarity, unless the query uses a phrase or an exclusion. A query that only excludes matches nothing; use not for that."
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Tagged with any of these topics."
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "In any of these domain categories."
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "In any of these domains: the part of the domain category before its dot, such as security."
+          },
+          "storylineIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Part of any of these storylines, by UUID. An event can join its storyline after webhooks were matched, so a webhook can miss some."
+          },
+          "alertActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "alert",
+                "monitor",
+                "suppress_noise",
+                "suppress_duplicate"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Rated with any of these alert actions."
+          },
+          "implication": {
+            "type": "string",
+            "enum": [
+              "bullish",
+              "bearish",
+              "mixed",
+              "unclear"
+            ],
+            "description": "Directional read of the event."
+          },
+          "minOrigins": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Reported by at least this many independent origins."
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Conditions on one record. A record matches when every given field matches; a list field matches when any of its values does."
+      },
+      "UpdateWebhookRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 128
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "allOf": [
+              {
+                "pattern": "^https:\\/\\/[^\\s/?#@]+(?:[/?#]\\S*)?$",
+                "description": "HTTPS endpoint that receives event deliveries.",
+                "format": "uri"
+              }
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "ConflictError": {
+        "type": "object",
+        "properties": {
+          "_tag": {
+            "type": "string",
+            "enum": [
+              "ConflictError"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "_tag",
+          "message",
+          "requestId"
+        ],
+        "additionalProperties": false
+      },
+      "CreatedWebhook": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 128
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "allOf": [
+              {
+                "pattern": "^https:\\/\\/[^\\s/?#@]+(?:[/?#]\\S*)?$",
+                "description": "HTTPS endpoint that receives event deliveries.",
+                "format": "uri"
+              }
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "paused"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "signingSecret": {
+            "type": "string",
+            "description": "Key that signs deliveries. Returned only once, by this call."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "url",
+          "filter",
+          "status",
+          "createdAt",
+          "signingSecret"
+        ],
+        "additionalProperties": false
+      },
+      "CreateWebhookRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 128
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "allOf": [
+              {
+                "pattern": "^https:\\/\\/[^\\s/?#@]+(?:[/?#]\\S*)?$",
+                "description": "HTTPS endpoint that receives event deliveries.",
+                "format": "uri"
+              }
+            ]
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "filter"
+        ],
+        "additionalProperties": false
+      },
+      "WebhooksPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Webhook"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "TrendingEntitiesPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrendingEntity"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "TrendingEntity": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "#/components/schemas/Asset"
+          },
+          "share": {
+            "type": "number",
+            "description": "Share of all weighted mentions in the window, 0 to 1."
+          },
+          "weightedMentions": {
+            "type": "number"
+          },
+          "uniqueSources": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "asset",
+          "share",
+          "weightedMentions",
+          "uniqueSources"
+        ],
+        "additionalProperties": false
+      },
+      "Asset": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "asset"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "assetClass": {
+            "type": "string",
+            "enum": [
+              "crypto",
+              "equity",
+              "commodity",
+              "fx"
+            ]
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "marketCapUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spotPriceUsd": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spotUpdatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                    "description": "UTC ISO 8601 timestamp.",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "assetClass",
+          "symbol",
+          "name",
+          "marketCapUsd",
+          "spotPriceUsd",
+          "spotUpdatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "EntitiesPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Entity"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "Entity": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/Asset"
+          },
+          {
+            "$ref": "#/components/schemas/Concept"
+          }
+        ]
+      },
+      "Concept": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "concept"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "Wikidata QID."
+          },
+          "conceptKind": {
+            "type": "string",
+            "enum": [
+              "person",
+              "organization",
+              "macro",
+              "location",
+              "topic"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "wikipediaUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "conceptKind",
+          "name",
+          "aliases",
+          "wikipediaUrl"
+        ],
+        "additionalProperties": false
+      },
+      "CalendarEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "description": "Announced date as published; may be imprecise."
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                    "description": "UTC ISO 8601 timestamp.",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until the start time is confirmed."
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                    "description": "UTC ISO 8601 timestamp.",
+                    "format": "date-time"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "importance": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "outcomeEventId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "category",
+          "date",
+          "startsAt",
+          "endsAt",
+          "timezone",
+          "status",
+          "importance",
+          "outcomeEventId"
+        ],
+        "additionalProperties": false
+      },
+      "CalendarPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CalendarEntry"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "Arc": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "retired"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "summary",
+          "status",
+          "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ArcsPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Arc"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "Storyline": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "dormant"
+            ]
+          },
+          "arcId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "lastEventAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "lastMaterialAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "summary",
+          "status",
+          "arcId",
+          "startedAt",
+          "lastEventAt",
+          "lastMaterialAt"
+        ],
+        "additionalProperties": false
+      },
+      "StorylinesPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Storyline"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "ItemsPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceKind": {
+            "type": "string",
+            "enum": [
+              "x_account",
+              "telegram_chat",
+              "news_feed",
+              "sec_filer"
+            ]
+          },
+          "sourceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lang": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "asset",
+                    "concept"
+                  ]
+                },
+                "id": {
+                  "type": "string",
+                  "description": "Asset id, or Wikidata QID for a concept."
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "mentioned",
+                    "publisher",
+                    "contract"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "id",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "publishedAt": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "UTC ISO 8601 timestamp.",
+                "format": "date-time"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sourceKind",
+          "sourceId",
+          "title",
+          "excerpt",
+          "url",
+          "lang",
+          "entities",
+          "publishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ItemsSearchRequest": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "$ref": "#/components/schemas/ItemFilter"
+          },
+          "from": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "Keep records with publishedAt at or after this UTC time.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "to": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "Keep records with publishedAt before this UTC time.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Records per page.",
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+          }
+        },
+        "required": [
+          "filter"
+        ],
+        "additionalProperties": false
+      },
+      "ItemFilter": {
+        "$ref": "#/components/schemas/ItemFilterNode",
+        "description": "Composable boolean filter. Each object holds exactly one of and, or, not, match. At most 8 operators deep and 64 operators in total.",
+        "examples": [
+          {
+            "or": [
+              {
+                "match": {
+                  "sources": [
+                    "sec_filer"
+                  ]
+                }
+              },
+              {
+                "match": {
+                  "query": "spot etf"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "ItemFilterNode": {
+        "type": "object",
+        "properties": {
+          "and": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemFilterNode"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Matches when every filter matches."
+          },
+          "or": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemFilterNode"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Matches when any filter matches."
+          },
+          "not": {
+            "$ref": "#/components/schemas/ItemFilterNode"
+          },
+          "match": {
+            "$ref": "#/components/schemas/ItemFilterMatch"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "maxProperties": 1
+      },
+      "ItemFilterMatch": {
+        "type": "object",
+        "properties": {
+          "entityIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Linked to any of these tradable assets, by UUID. Look ids up with GET /v1/entities."
+          },
+          "conceptIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^Q[1-9]\\d{0,15}$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Linked to any of these Wikidata QIDs (people, organizations, macro topics)."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "x_account",
+                "telegram_chat",
+                "news_feed",
+                "sec_filer"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Reported by any of these source kinds."
+          },
+          "query": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 500,
+            "description": "Full-text query with web search syntax (\"exact phrase\", or, -exclude). Events also match on semantic similarity, unless the query uses a phrase or an exclusion. A query that only excludes matches nothing; use not for that."
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1,
+        "description": "Conditions on one record. A record matches when every given field matches; a list field matches when any of its values does."
+      },
+      "EventsStream": {
+        "type": "string",
+        "description": "Server-Sent Events. A matching event has an id, which is its feed position, and an Event as JSON in data. A keep-alive has an id and no data. A failure ends the stream with an event named stream.error, whose data is the JSON error body."
+      },
+      "EventFilterJson": {
+        "type": "string",
+        "description": "JSON-encoded EventFilter. Omit it for every event.",
+        "contentMediaType": "application/json",
+        "contentSchema": {
+          "$ref": "#/components/schemas/EventFilter"
+        }
+      },
+      "EventsFeedPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "description": "Opaque feed position from nextCursor or from an SSE event id. Do not parse or build it."
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True when more events are ready now."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "EventsPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hasMore": {
+            "type": "boolean",
+            "description": "True exactly when nextCursor is not null."
+          }
+        },
+        "required": [
+          "data",
+          "nextCursor",
+          "hasMore"
+        ],
+        "additionalProperties": false
+      },
+      "EventsSearchRequest": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 500,
+            "description": "Short for a filter on match.query. With a filter, both must match."
+          },
+          "filter": {
+            "$ref": "#/components/schemas/EventFilter"
+          },
+          "from": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "Keep records with firstSeenAt at or after this UTC time.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "to": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^[12]\\d{3}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$",
+                "description": "Keep records with firstSeenAt before this UTC time.",
+                "format": "date-time"
+              }
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Records per page.",
+            "default": 20
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque position from a previous response's nextCursor. Do not parse or build it."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "name": "x-elfa-api-key",
+        "in": "header"
+      },
+      "bearer": {
+        "description": "The token is an API key or an OAuth access token.",
+        "type": "http",
+        "scheme": "Bearer"
+      }
+    }
+  },
+  "security": [],
+  "tags": [
+    {
+      "name": "events",
+      "description": "Deduplicated market events with cited sources."
+    },
+    {
+      "name": "items",
+      "description": "Raw source items behind the events."
+    },
+    {
+      "name": "narratives",
+      "description": "How events connect over time."
+    },
+    {
+      "name": "calendar",
+      "description": "Scheduled market events."
+    },
+    {
+      "name": "entities",
+      "description": "Tradable assets and Wikidata concepts."
+    },
+    {
+      "name": "webhooks",
+      "description": "Push delivery of matching events. Creating, changing, deleting and testing webhooks and rotating their secrets needs the webhooks:write scope."
+    },
+    {
+      "name": "account",
+      "description": "Plan and credits."
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.elfa.ai"
+    }
+  ]
+}

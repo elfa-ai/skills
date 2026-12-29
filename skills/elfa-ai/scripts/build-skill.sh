@@ -18,19 +18,23 @@ DIST_DIR="$REPO_ROOT/dist"
 SKILL_NAME="elfa-ai"
 OUTPUT="$DIST_DIR/${SKILL_NAME}.skill"
 
-rm -rf "$DIST_DIR"
-mkdir -p "$DIST_DIR"
+command -v zip >/dev/null 2>&1 || { echo "error: zip is required" >&2; exit 1; }
 
-# Stage files under elfa-ai/ directory and zip
 STAGING=$(mktemp -d)
 trap 'rm -rf "$STAGING"' EXIT
 
 mkdir -p "$STAGING/$SKILL_NAME/references" "$STAGING/$SKILL_NAME/scripts"
 cp "$SKILL_DIR/SKILL.md" "$STAGING/$SKILL_NAME/"
-cp "$SKILL_DIR/references/swagger.json" "$STAGING/$SKILL_NAME/references/"
+cp "$SKILL_DIR/references/openapi.json" "$STAGING/$SKILL_NAME/references/"
 cp "$SKILL_DIR/scripts/elfa_call.sh" "$STAGING/$SKILL_NAME/scripts/"
 
-cd "$STAGING"
-zip -r "$OUTPUT" "$SKILL_NAME/"
+STAGED_ZIP="$STAGING/${SKILL_NAME}.skill"
+(
+  cd "$STAGING"
+  zip -r "$STAGED_ZIP" "$SKILL_NAME/"
+)
+
+mkdir -p "$DIST_DIR"
+mv -f "$STAGED_ZIP" "$OUTPUT"
 
 echo "Built: $OUTPUT ($(du -h "$OUTPUT" | cut -f1))"
